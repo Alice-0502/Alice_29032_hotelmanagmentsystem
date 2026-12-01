@@ -3,10 +3,15 @@
 ## 1. Project Information
 
 **Project Title:** Hotel Management System
+
 **Student Name:** UMUTONI HIGIRO Alice
+
 **Student ID:** 29032
+
 **Course:** INSY 8311 – Database Development with PL/SQL
+
 **Instructor:** Eric Maniraguha
+
 **Academic Year:** 2026–2027, Semester I
 
 ---
