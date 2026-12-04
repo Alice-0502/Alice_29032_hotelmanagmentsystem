@@ -119,13 +119,12 @@ This process describes how customers request hotel facilities or services, how t
 
 ### BPMN Diagram
 
-[View Business Process Explanation](Phase_1/docs/business_process_diagram.pdf)
-
+View the BPMN from the link below
 **Published Diagram Link:** [View Published Diagram](https://drive.google.com/file/d/1YokJHN9Q-e1mwSsW_Zb57crzFJY5g790/view?usp=drive_link)
 
 ### Business Process Explanation
 
-[View Business Process Explanation](Phase_1/docs/business_process_explanation.pdf)
+[View Business Process Explanation](Phase_1/BUSINESS_PROCESS_EXPLANATION.pdf)
 
 ---
 
