@@ -42,9 +42,9 @@ To develop an Oracle-based Hotel Management System that centralizes hotel facili
 
 ## 4. Data Source
 
-**Dataset Name:** Hotel Booking Demand Dataset
-**Source:** Kaggle
-**Link:** [https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)
+**Dataset Name:** Hotel Booking Demand Dataset  
+**Source:** Kaggle  
+**Link:** [Hotel Booking Demand Dataset](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)
 
 The dataset contains hotel booking information, including arrival dates, booking status, cancellations, hotel types, meal preferences and other reservation-related information.
 
@@ -73,28 +73,28 @@ The system will use PL/SQL business rules to prevent double bookings and ensure 
 
 The following tables are planned for the system:
 
-| Table Name         | Description                                                                         |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| CUSTOMER           | Stores customer information.                                                        |
-| EMPLOYEE           | Stores hotel employee information.                                                  |
-| FACILITY           | Stores hotel facilities such as conference halls, wedding venues and banquet halls. |
-| SERVICE            | Stores additional hotel services such as spa and restaurant services.               |
-| RESERVATION        | Stores customer reservation information.                                            |
-| RESERVATION_DETAIL | Stores the facilities or services associated with each reservation.                 |
-| PAYMENT            | Stores customer payment information.                                                |
+| Table Name | Description |
+|---|---|
+| CUSTOMER | Stores customer information. |
+| EMPLOYEE | Stores hotel employee information. |
+| FACILITY | Stores hotel facilities such as conference halls, wedding venues and banquet halls. |
+| SERVICE | Stores additional hotel services such as spa and restaurant services. |
+| RESERVATION | Stores customer reservation information. |
+| RESERVATION_DETAIL | Stores the facilities or services associated with each reservation. |
+| PAYMENT | Stores customer payment information. |
 
 ---
 
 ## 7. Planned PL/SQL Features
 
-| PL/SQL Feature | Purpose                                                                                               |
-| -------------- | ----------------------------------------------------------------------------------------------------- |
-| Procedures     | Register customers, create reservations and record payments.                                          |
-| Functions      | Calculate reservation costs, payments and outstanding balances.                                       |
-| Cursors        | Retrieve reservation and payment information for reports.                                             |
-| Packages       | Organize related customer, reservation and payment procedures.                                        |
-| Triggers       | Prevent double bookings and automatically enforce database rules.                                     |
-| Exceptions     | Handle errors such as unavailable facilities, invalid payments and incorrect reservation information. |
+| PL/SQL Feature | Purpose |
+|---|---|
+| Procedures | Register customers, create reservations and record payments. |
+| Functions | Calculate reservation costs, payments and outstanding balances. |
+| Cursors | Retrieve reservation and payment information for reports. |
+| Packages | Organize related customer, reservation and payment procedures. |
+| Triggers | Prevent double bookings and automatically enforce database rules. |
+| Exceptions | Handle errors such as unavailable facilities, invalid payments and incorrect reservation information. |
 
 ---
 
@@ -115,23 +115,68 @@ This process describes how customers request hotel facilities or services, how t
 
 ### Business Process Modeling Tool
 
-**Tool Used:** diagrams.net (draw\.io)
+**Tool Used:** diagrams.net (draw.io)
 
 ### BPMN Diagram
 
-[View Business Process Diagram](Phase_1/Hotel Facility and Service Reservation.drawio.pdf)
+[View Business Process Diagram](Phase_1/Hotel%20Facility%20and%20Service%20Reservation.drawio.pdf)
 
-**Published Diagram Link:** [Click here](https://drive.google.com/file/d/1YokJHN9Q-e1mwSsW_Zb57crzFJY5g790/view?usp=drive_link)
+**Published Diagram Link:** [View Published Diagram](https://drive.google.com/file/d/1YokJHN9Q-e1mwSsW_Zb57crzFJY5g790/view?usp=drive_link)
 
 ### Business Process Explanation
 
-[View Business Process Explanation](Phase_1/BUSINESS PROCESS EXPLANATION.pdf)
+[View Business Process Explanation](Phase_1/BUSINESS%20PROCESS%20EXPLANATION.pdf)
 
 ---
 
-## 9. Project Folder Structure
+## 9. Phase II – Data Sourcing and Normalization
 
-The project will be organized as follows:
+### Phase Overview
+
+Phase II focuses on collecting, understanding and preparing the dataset for database design. It involves identifying relevant entities, examining the original dataset, applying normalization principles, mapping source fields to database tables and preparing the database design documentation.
+
+### Dataset Used
+
+**Dataset Name:** Hotel Booking Demand Dataset  
+**File Name:** `hotel_bookings.csv`  
+**Source:** Kaggle
+
+The original CSV dataset is stored in the project's raw data folder.
+
+The dataset contains hotel booking records and fields such as hotel type, arrival dates, number of guests, meal preferences, market segment, room types, booking status and payment-related information.
+
+**Note:** The Kaggle dataset mainly represents hotel room bookings. The final Hotel Management System focuses on facility and service reservations. Therefore, the dataset will be used for database design and general booking analysis, while additional sample records may be required to represent the project's specific facilities and services.
+
+### Phase II Activities
+
+1. **Data Collection:** Obtain and store the original Hotel Booking Demand dataset without modifying the raw file.
+2. **Dataset Description:** Prepare a dataset card describing the dataset, its source, structure and limitations.
+3. **Entity Identification:** Identify the main entities represented in the dataset.
+4. **Data Normalization:** Examine the data through Unnormalized Form (UNF), First Normal Form (1NF), Second Normal Form (2NF) and Third Normal Form (3NF).
+5. **Field Mapping:** Map the original dataset fields to the proposed database tables or explain why particular fields are excluded.
+6. **Entity Relationship Diagram:** Develop a logical ERD showing entities, attributes and relationships.
+7. **Data Dictionary:** Document the database tables, attributes, data types, keys and constraints.
+
+### Phase II Deliverables
+
+| Deliverable | Description |
+|---|---|
+| Raw Dataset | Original `hotel_bookings.csv` file. |
+| Dataset Card | Description, source, structure and limitations of the dataset. |
+| Normalization Document | UNF, 1NF, 2NF and 3NF analysis. |
+| Field Mapping | Mapping of original dataset fields to target database tables. |
+| ERD | Logical Entity Relationship Diagram. |
+| Data Dictionary | Description of tables, columns, data types and keys. |
+
+### Phase II Folder
+
+The Phase II work is organized inside the `Phase 2` folder.
+
+---
+
+## 10. Project Folder Structure
+
+The project is organized into folders according to the different project phases.
 
 ```text
 Hotel-Management-System/
@@ -141,18 +186,35 @@ Hotel-Management-System/
 ├── Phase_1/
 │   ├── Hotel Facility and Service Reservation.drawio.pdf
 │   └── BUSINESS PROCESS EXPLANATION.pdf
+│
+├── Phase 2/
+│   ├── data/
+│   │   ├── raw/
+│   │   │   └── hotel_bookings.csv
+│   │   │
+│   │   └── dataset_card.md
+│   │
+│   └── docs/
+│       └── design/
+│           ├── normalization.md
+│           ├── field_mapping.md
+│           ├── erd.png
+│           ├── hotel_management_erd.drawio
+│           └── data_dictionary.md
+│
+└── [Future project phases]
 ```
 
 Additional folders and files will be added as the project progresses.
 
 ---
 
-## 10. References
+## 11. References
 
-1. Kaggle. (n.d.). *Hotel booking demand dataset*. [https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)
+1. Kaggle. (n.d.). *Hotel Booking Demand Dataset*. [https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)
 
-2. Oracle. (n.d.). *Oracle Database documentation*. [https://docs.oracle.com/en/database/oracle/oracle-database/](https://docs.oracle.com/en/database/oracle/oracle-database/)
+2. Oracle. (n.d.). *Oracle Database Documentation*. [https://docs.oracle.com/en/database/oracle/oracle-database/](https://docs.oracle.com/en/database/oracle/oracle-database/)
 
-3. Oracle. (n.d.). *Oracle Hospitality solutions*. [https://www.oracle.com/hospitality/](https://www.oracle.com/hospitality/)
+3. Oracle. (n.d.). *Oracle Hospitality Solutions*. [https://www.oracle.com/hospitality/](https://www.oracle.com/hospitality/)
 
 Additional research papers, reports and technical sources will be added as the project research progresses.
