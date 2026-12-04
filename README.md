@@ -125,7 +125,7 @@ View the BPMN from the link below
 
 ### Business Process Explanation
 
-[View Business Process Explanation](Phase_1/BUSINESS PROCESS EXPLANATION.pdf)
+[View Business Process Explanation](Phase_1/BUSINESS_PROCESS_EXPLANATION.pdf)
 
 ---
 
