@@ -125,7 +125,7 @@ View the BPMN from the link below
 
 ### Business Process Explanation
 
-[View Business Process Explanation](Phase_1/BUSINESS_PROCESS_EXPLANATION.pdf)
+The explanation of the above Hotel Facility and Service Reservation.drawio is provided in the Phase 1 folder by the name BUSINESS_PROCESS_EXPLANATION.pdf.
 
 ---
 
