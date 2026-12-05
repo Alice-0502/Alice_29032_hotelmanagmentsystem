@@ -119,13 +119,13 @@ This process describes how customers request hotel facilities or services, how t
 
 ### BPMN Diagram
 
-View the BPMN from the link below
+View the BPMN from the link below.
 
 **Published Diagram Link:** [View Published Diagram](https://drive.google.com/file/d/1YokJHN9Q-e1mwSsW_Zb57crzFJY5g790/view?usp=drive_link)
 
 ### Business Process Explanation
 
-The explanation of the above Hotel Facility and Service Reservation.drawio is provided in the Phase 1 folder by the name BUSINESS_PROCESS_EXPLANATION.pdf.
+The explanation of the Hotel Facility and Service Reservation BPMN diagram is provided in the Phase 1 folder under the name `BUSINESS PROCESS EXPLANATION.pdf`.
 
 ---
 
@@ -174,7 +174,105 @@ The Phase II work is organized inside the `Phase 2` folder.
 
 ---
 
-## 10. Project Folder Structure
+## 10. Phase III – Database (PDB) Creation
+
+### 10.1 Phase Description
+
+This phase focuses on creating and configuring an Oracle Pluggable Database (PDB) for the Hotel Management System. It establishes the database environment required to store and manage the system's data.
+
+### 10.2 Database Configuration
+
+The following database components were configured:
+
+- **CDB Name:** XE
+- **PDB Name:** A_29032_ALICE_HOTEL_DB
+- **Administrator Username:** ALICE_ADMIN
+- **Database Version:** Oracle Database 21c Express Edition
+- **Archive Mode:** ARCHIVELOG
+
+The project PDB was successfully created, opened in READ WRITE mode and configured to automatically open when the database restarts.
+
+### 10.3 Administrator User Configuration
+
+An administrator account named `ALICE_ADMIN` was configured inside the project PDB.
+
+The following configurations were completed:
+
+- Granted the DBA role.
+- Set and unlocked the administrator account.
+- Verified the account status.
+- Confirmed the administrator's database privileges.
+
+### 10.4 Tablespace Creation
+
+Three tablespaces were created to organize database storage.
+
+| Tablespace | Initial Size | Autoextend | Maximum Size | Purpose |
+|---|---:|---|---:|---|
+| HOTEL_DATA | 100 MB | Yes, 10 MB | 1 GB | Stores database tables |
+| HOTEL_IDX | 50 MB | Yes, 10 MB | 500 MB | Stores database indexes |
+| HOTEL_TEMP | 50 MB | Yes, 10 MB | 500 MB | Temporary database operations |
+
+The administrator account was assigned:
+
+- `HOTEL_DATA` as its default tablespace.
+- `HOTEL_TEMP` as its temporary tablespace.
+- Unlimited quota on `HOTEL_DATA` and `HOTEL_IDX`.
+
+### 10.5 Archive Logging Configuration
+
+ARCHIVELOG mode was enabled for the Oracle XE container database.
+
+The configuration involved:
+
+1. Checking the current archive logging mode.
+2. Shutting down the database.
+3. Restarting the database in MOUNT mode.
+4. Enabling ARCHIVELOG mode.
+5. Opening the database.
+6. Verifying that archive logging was enabled.
+
+**Note:** ARCHIVELOG is configured at the Container Database (CDB) level, not independently for an individual Pluggable Database (PDB). Therefore, enabling it affects the entire CDB and its PDBs.
+
+### 10.6 Enterprise Manager Express Configuration
+
+Enterprise Manager Express was configured using HTTPS port `5532`, based on the last two digits of the student ID.
+
+**Access URL:** https://localhost:5532/em
+
+Successful access to the Enterprise Manager dashboard confirmed that the management interface was working.
+
+### 10.7 Phase III SQL Scripts
+
+The `database/setup/` folder contains the following SQL scripts:
+
+| Script | Description |
+|---|---|
+| `01_create_pdb.sql` | Creates and opens the project PDB. |
+| `02_create_user.sql` | Configures the PDB administrator account. |
+| `03_tablespaces.sql` | Creates and configures the three tablespaces. |
+| `04_archive_log.sql` | Enables and verifies ARCHIVELOG mode. |
+| `05_verify.sql` | Verifies the database configuration. |
+
+### 10.8 Screenshots and Evidence
+
+The `screenshots/` folder contains evidence of the completed database configuration, including:
+
+- PDB creation.
+- PDB opening and status.
+- Administrator account configuration.
+- Administrator connection.
+- Tablespace creation and verification.
+- ARCHIVELOG configuration.
+- Enterprise Manager Express dashboard.
+
+### 10.9 Phase III Conclusion
+
+Phase III successfully established the Oracle database environment for the Hotel Management System. The project PDB was created and configured, the administrator account was granted the required privileges, three tablespaces were established, and ARCHIVELOG mode was enabled. Enterprise Manager Express was also configured and accessed successfully.
+
+---
+
+## 11. Project Folder Structure
 
 The project is organized into folders according to the different project phases.
 
@@ -191,7 +289,6 @@ Hotel-Management-System/
 │   ├── data/
 │   │   ├── raw/
 │   │   │   └── hotel_bookings.csv
-│   │   │
 │   │   └── dataset_card.md
 │   │
 │   └── docs/
@@ -202,6 +299,27 @@ Hotel-Management-System/
 │           ├── hotel_management_erd.drawio
 │           └── data_dictionary.md
 │
+├── Phase 3/
+│   ├── README.md
+│   │
+│   ├── database/
+│   │   └── setup/
+│   │       ├── 01_create_pdb.sql
+│   │       ├── 02_create_user.sql
+│   │       ├── 03_tablespaces.sql
+│   │       ├── 04_archive_log.sql
+│   │       └── 05_verify.sql
+│   │
+│   └── screenshots/
+│       ├── 01_default_file_location.png
+│       ├── 02_pdb_created.png
+│       ├── 03_pdb_opened.png
+│       ├── 04_admin_user_created.png
+│       ├── 05_admin_connection.png
+│       ├── 06_tablespaces_verification.png
+│       ├── 07_archive_log_enabled.png
+│       └── 08_enterprise_manager.png
+│
 └── [Future project phases]
 ```
 
@@ -209,7 +327,7 @@ Additional folders and files will be added as the project progresses.
 
 ---
 
-## 11. References
+## 12. References
 
 1. Kaggle. (n.d.). *Hotel Booking Demand Dataset*. [https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)
 
