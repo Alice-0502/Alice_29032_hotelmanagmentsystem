@@ -90,3 +90,11 @@ CREATE TABLE BOOKING (
     reservation_status VARCHAR2(30),
     reservation_status_date DATE
 ) TABLESPACE hotel_data;
+
+-- 10. BOOKING SPECIAL REQUEST TABLE
+CREATE TABLE BOOKING_SPECIAL_REQUEST (
+    request_id NUMBER(10) GENERATED ALWAYS AS IDENTITY,
+    booking_id NUMBER(10) NOT NULL,
+    request_description VARCHAR2(255) NOT NULL
+)
+TABLESPACE HOTEL_DATA;
