@@ -1,1 +1,82 @@
+```sql
+/*
+Student Name: UMUTONI HIGIRO Alice
+Student ID: 29032
+Group: A
+Project: Hotel Management System
+Phase: IV - Database Constraints
+*/
 
+-- PRIMARY KEY CONSTRAINTS
+
+ALTER TABLE HOTEL
+ADD CONSTRAINT pk_hotel PRIMARY KEY (hotel_id);
+
+ALTER TABLE COUNTRY
+ADD CONSTRAINT pk_country PRIMARY KEY (country_id);
+
+ALTER TABLE MEAL
+ADD CONSTRAINT pk_meal PRIMARY KEY (meal_id);
+
+ALTER TABLE ROOM_TYPE
+ADD CONSTRAINT pk_room_type PRIMARY KEY (room_type_id);
+
+ALTER TABLE MARKET_SEGMENT
+ADD CONSTRAINT pk_market_segment PRIMARY KEY (segment_id);
+
+ALTER TABLE DISTRIBUTION_CHANNEL
+ADD CONSTRAINT pk_distribution_channel PRIMARY KEY (channel_id);
+
+ALTER TABLE AGENT
+ADD CONSTRAINT pk_agent PRIMARY KEY (agent_id);
+
+ALTER TABLE COMPANY
+ADD CONSTRAINT pk_company PRIMARY KEY (company_id);
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT pk_booking PRIMARY KEY (booking_id);
+
+
+-- FOREIGN KEY CONSTRAINTS
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT fk_booking_hotel
+FOREIGN KEY (hotel_id) REFERENCES HOTEL(hotel_id);
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT fk_booking_country
+FOREIGN KEY (country_id) REFERENCES COUNTRY(country_id);
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT fk_booking_meal
+FOREIGN KEY (meal_id) REFERENCES MEAL(meal_id);
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT fk_booking_reserved_room
+FOREIGN KEY (reserved_room_type_id)
+REFERENCES ROOM_TYPE(room_type_id);
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT fk_booking_assigned_room
+FOREIGN KEY (assigned_room_type_id)
+REFERENCES ROOM_TYPE(room_type_id);
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT fk_booking_segment
+FOREIGN KEY (segment_id) REFERENCES MARKET_SEGMENT(segment_id);
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT fk_booking_channel
+FOREIGN KEY (channel_id)
+REFERENCES DISTRIBUTION_CHANNEL(channel_id);
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT fk_booking_agent
+FOREIGN KEY (agent_id) REFERENCES AGENT(agent_id)
+ON DELETE SET NULL;
+
+ALTER TABLE BOOKING
+ADD CONSTRAINT fk_booking_company
+FOREIGN KEY (company_id) REFERENCES COMPANY(company_id)
+ON DELETE SET NULL;
+```
