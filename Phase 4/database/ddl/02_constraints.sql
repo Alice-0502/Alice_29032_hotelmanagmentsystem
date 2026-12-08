@@ -174,3 +174,15 @@ ADD CONSTRAINT ck_booking_parking CHECK (required_car_parking_spaces >= 0);
 
 ALTER TABLE BOOKING
 ADD CONSTRAINT ck_booking_special_requests CHECK (total_of_special_requests >= 0);
+
+-- BOOKING SPECIAL REQUEST CONSTRAINTS
+
+ALTER TABLE BOOKING_SPECIAL_REQUEST
+ADD CONSTRAINT pk_booking_special_request
+PRIMARY KEY (request_id);
+
+ALTER TABLE BOOKING_SPECIAL_REQUEST
+ADD CONSTRAINT fk_special_request_booking
+FOREIGN KEY (booking_id)
+REFERENCES BOOKING(booking_id)
+ON DELETE CASCADE;
