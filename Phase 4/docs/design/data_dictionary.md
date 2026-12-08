@@ -273,3 +273,17 @@ This data dictionary provides the detailed structure of the Hotel Management Sys
 It documents the purpose of each table, normalization decisions, primary keys, foreign keys, data types, nullability and constraints.
 
 It will serve as the main reference during Oracle table creation, constraint implementation, data loading and validation in Phase 4.
+
+## 10. BOOKING_SPECIAL_REQUEST
+
+**Purpose:** Stores individual special requests associated with a booking, such as late check-in or additional guest requirements.
+
+| Column | Data Type | Nullability | Constraint | Description |
+|---|---|---|---|---|
+| request_id | NUMBER(10) | NOT NULL | Primary Key | Unique identifier for each special request. |
+| booking_id | NUMBER(10) | NOT NULL | Foreign Key | Identifies the booking associated with the request. |
+| request_description | VARCHAR2(255) | NOT NULL | NOT NULL | Describes the customer's special request. |
+
+**Relationship:** One booking can have zero or many special requests. Each special request belongs to exactly one booking.
+
+**Referential Action:** ON DELETE CASCADE. When a booking is deleted, its associated special requests are automatically deleted.
