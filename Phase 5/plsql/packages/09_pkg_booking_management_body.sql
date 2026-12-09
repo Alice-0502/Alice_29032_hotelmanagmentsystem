@@ -84,17 +84,16 @@ IS
         END IF;
 
     EXCEPTION
-        WHEN OTHERS THEN
-            IF c_hotel_bookings%ISOPEN THEN
-                CLOSE c_hotel_bookings;
-            END IF;
+    WHEN OTHERS THEN
+        IF c_hotel_bookings%ISOPEN THEN
+            CLOSE c_hotel_bookings;
+        END IF;
 
-            RAISE_APPLICATION_ERROR(
-                -20018,
-                'Unable to display booking sample: ' || SQLERRM
-            );
-    END pr_show_hotel_booking_sample;
-
+        RAISE_APPLICATION_ERROR(
+            -20018,
+            'Unable to display booking sample: ' || SQLERRM
+        );
+END pr_show_hotel_booking_sample;
 END pkg_booking_management;
 /
 SHOW ERRORS;
