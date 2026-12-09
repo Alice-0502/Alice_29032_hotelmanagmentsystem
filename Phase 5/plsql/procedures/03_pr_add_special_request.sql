@@ -14,8 +14,7 @@ IS
     ex_invalid_request EXCEPTION;
     v_booking_count NUMBER;
 BEGIN
-    IF p_request_description IS NULL
-       OR LENGTH(TRIM(p_request_description)) = 0 THEN
+    IF NVL(LENGTH(TRIM(p_request_description)), 0) = 0 THEN
         RAISE ex_invalid_request;
     END IF;
 
