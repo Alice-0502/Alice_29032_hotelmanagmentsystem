@@ -52,6 +52,8 @@ IS
         TYPE t_booking_table IS TABLE OF c_hotel_bookings%ROWTYPE;
 
         v_bookings t_booking_table;
+        v_error_code NUMBER;
+        v_error_message VARCHAR2(4000);
     BEGIN
         pr_validate_hotel(p_hotel_id);
 
