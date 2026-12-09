@@ -1,4 +1,3 @@
-
 -- HOTEL MANAGEMENT SYSTEM
 -- PHASE IV: LOADING NORMALIZED TABLES
 -- Student: UMUTONI HIGIRO Alice
@@ -6,27 +5,45 @@
 -- Group: A
 
 -- 1. LOAD HOTEL
-INSERT INTO HOTEL (hotel_name)
-SELECT DISTINCT hotel
-FROM HOTEL_BOOKINGS_STAGING
-WHERE hotel IS NOT NULL;
+MERGE INTO HOTEL h
+USING (
+    SELECT DISTINCT hotel
+    FROM HOTEL_BOOKINGS_STAGING
+    WHERE hotel IS NOT NULL
+) s
+ON (h.hotel_name = s.hotel)
+WHEN NOT MATCHED THEN
+INSERT (hotel_name)
+VALUES (s.hotel);
 
 -- 2. LOAD COUNTRY
-INSERT INTO COUNTRY (country_code)
-SELECT DISTINCT country
-FROM HOTEL_BOOKINGS_STAGING
-WHERE country IS NOT NULL;
+MERGE INTO COUNTRY c
+USING (
+    SELECT DISTINCT country
+    FROM HOTEL_BOOKINGS_STAGING
+    WHERE country IS NOT NULL
+    AND UPPER(TRIM(country)) <> 'NULL'
+) s
+ON (c.country_code = s.country)
+WHEN NOT MATCHED THEN
+INSERT (country_code)
+VALUES (s.country);
 
 -- 3. LOAD MEAL
-INSERT INTO MEAL (meal_code)
-SELECT DISTINCT meal
-FROM HOTEL_BOOKINGS_STAGING
-WHERE meal IS NOT NULL;
+MERGE INTO MEAL m
+USING (
+    SELECT DISTINCT meal
+    FROM HOTEL_BOOKINGS_STAGING
+    WHERE meal IS NOT NULL
+) s
+ON (m.meal_code = s.meal)
+WHEN NOT MATCHED THEN
+INSERT (meal_code)
+VALUES (s.meal);
 
 -- 4. LOAD ROOM TYPES
-INSERT INTO ROOM_TYPE (room_type_code)
-SELECT room_type
-FROM (
+MERGE INTO ROOM_TYPE r
+USING (
     SELECT reserved_room_type AS room_type
     FROM HOTEL_BOOKINGS_STAGING
     WHERE reserved_room_type IS NOT NULL
@@ -36,31 +53,59 @@ FROM (
     SELECT assigned_room_type
     FROM HOTEL_BOOKINGS_STAGING
     WHERE assigned_room_type IS NOT NULL
-);
+) s
+ON (r.room_type_code = s.room_type)
+WHEN NOT MATCHED THEN
+INSERT (room_type_code)
+VALUES (s.room_type);
 
 -- 5. LOAD MARKET SEGMENTS
-INSERT INTO MARKET_SEGMENT (segment_name)
-SELECT DISTINCT market_segment
-FROM HOTEL_BOOKINGS_STAGING
-WHERE market_segment IS NOT NULL;
+MERGE INTO MARKET_SEGMENT ms
+USING (
+    SELECT DISTINCT market_segment
+    FROM HOTEL_BOOKINGS_STAGING
+    WHERE market_segment IS NOT NULL
+) s
+ON (ms.segment_name = s.market_segment)
+WHEN NOT MATCHED THEN
+INSERT (segment_name)
+VALUES (s.market_segment);
 
 -- 6. LOAD DISTRIBUTION CHANNELS
-INSERT INTO DISTRIBUTION_CHANNEL (channel_name)
-SELECT DISTINCT distribution_channel
-FROM HOTEL_BOOKINGS_STAGING
-WHERE distribution_channel IS NOT NULL;
+MERGE INTO DISTRIBUTION_CHANNEL dc
+USING (
+    SELECT DISTINCT distribution_channel
+    FROM HOTEL_BOOKINGS_STAGING
+    WHERE distribution_channel IS NOT NULL
+) s
+ON (dc.channel_name = s.distribution_channel)
+WHEN NOT MATCHED THEN
+INSERT (channel_name)
+VALUES (s.distribution_channel);
 
 -- 7. LOAD AGENTS
-INSERT INTO AGENT (source_agent_id)
-SELECT DISTINCT TO_NUMBER(agent)
-FROM HOTEL_BOOKINGS_STAGING
-WHERE agent IS NOT NULL;
+MERGE INTO AGENT a
+USING (
+    SELECT DISTINCT TO_NUMBER(TRIM(agent)) AS agent_id
+    FROM HOTEL_BOOKINGS_STAGING
+    WHERE REGEXP_LIKE(TRIM(agent), '^[0-9]+$')
+) s
+ON (a.source_agent_id = s.agent_id)
+WHEN NOT MATCHED THEN
+INSERT (source_agent_id)
+VALUES (s.agent_id);
 
 -- 8. LOAD COMPANIES
-INSERT INTO COMPANY (source_company_id)
-SELECT DISTINCT TO_NUMBER(company)
-FROM HOTEL_BOOKINGS_STAGING
-WHERE company IS NOT NULL;
+MERGE INTO COMPANY c
+USING (
+    SELECT DISTINCT TO_NUMBER(TRIM(company)) AS company_id
+    FROM HOTEL_BOOKINGS_STAGING
+    WHERE REGEXP_LIKE(TRIM(company), '^[0-9]+$')
+) s
+ON (c.source_company_id = s.company_id)
+WHEN NOT MATCHED THEN
+INSERT (source_company_id)
+VALUES (s.company_id);
 
 COMMIT;
 
