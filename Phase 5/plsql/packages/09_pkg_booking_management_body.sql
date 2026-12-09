@@ -1,3 +1,4 @@
+
 -- Project: Hotel Management System
 -- Student: UMUTONI HIGIRO Alice
 -- Student ID: 29032
@@ -6,7 +7,8 @@
 
 CREATE OR REPLACE PACKAGE BODY pkg_booking_management
 IS
-    -- Private helper: checks whether the hotel exists
+
+    -- Private helper: validates the hotel ID
     PROCEDURE pr_validate_hotel (
         p_hotel_id IN HOTEL.hotel_id%TYPE
     )
@@ -49,12 +51,15 @@ IS
             WHERE hotel_id = p_hotel_id
             ORDER BY booking_id;
 
-        TYPE t_booking_table IS TABLE OF c_hotel_bookings%ROWTYPE;
+        TYPE t_booking_table IS
+            TABLE OF c_hotel_bookings%ROWTYPE;
 
         v_bookings t_booking_table;
         v_error_code NUMBER;
         v_error_message VARCHAR2(4000);
+
     BEGIN
+        -- Validate hotel before opening cursor
         pr_validate_hotel(p_hotel_id);
 
         OPEN c_hotel_bookings;
@@ -84,16 +89,27 @@ IS
         END IF;
 
     EXCEPTION
-    WHEN OTHERS THEN
-        IF c_hotel_bookings%ISOPEN THEN
-            CLOSE c_hotel_bookings;
-        END IF;
+        WHEN OTHERS THEN
+            v_error_code := SQLCODE;
+            v_error_message := SQLERRM;
 
-        RAISE_APPLICATION_ERROR(
-            -20018,
-            'Unable to display booking sample: ' || SQLERRM
-        );
-END pr_show_hotel_booking_sample;
+            IF c_hotel_bookings%ISOPEN THEN
+                CLOSE c_hotel_bookings;
+            END IF;
+
+            IF v_error_code = -20016 THEN
+                RAISE;
+            END IF;
+
+            RAISE_APPLICATION_ERROR(
+                -20018,
+                'Unable to display booking sample: ' ||
+                v_error_message
+            );
+
+    END pr_show_hotel_booking_sample;
+
 END pkg_booking_management;
 /
+
 SHOW ERRORS;
