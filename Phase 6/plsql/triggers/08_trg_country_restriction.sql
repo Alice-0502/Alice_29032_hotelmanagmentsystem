@@ -4,46 +4,35 @@
 -- Group: A
 -- Course: INSY 8311
 
-CREATE OR REPLACE TRIGGER trg_country_restriction
-FOR INSERT OR UPDATE OR DELETE ON COUNTRY
-COMPOUND TRIGGER
-
-    v_operation VARCHAR2(20);
-
-    BEFORE STATEMENT IS
-    BEGIN
+CREATE OR REPLACE TRIGGER trg_country_before
+BEFORE INSERT OR UPDATE OR DELETE ON COUNTRY
+BEGIN
+    IF fn_is_restricted_day(TRUNC(SYSDATE)) = 'YES' THEN
         IF INSERTING THEN
-            v_operation := 'INSERT';
+            pr_log_audit('COUNTRY','INSERT','DENIED','Restricted day.');
         ELSIF UPDATING THEN
-            v_operation := 'UPDATE';
+            pr_log_audit('COUNTRY','UPDATE','DENIED','Restricted day.');
         ELSIF DELETING THEN
-            v_operation := 'DELETE';
+            pr_log_audit('COUNTRY','DELETE','DENIED','Restricted day.');
         END IF;
 
-        IF fn_is_restricted_day(TRUNC(SYSDATE)) = 'YES' THEN
-            pr_log_audit(
-                'COUNTRY',
-                v_operation,
-                'DENIED',
-                'Operation blocked because today is a restricted day.'
-            );
-
-            RAISE_APPLICATION_ERROR(
-                -20044,
-                'Operation denied: INSERT, UPDATE and DELETE are not allowed on weekdays or public holidays.'
-            );
-        END IF;
-    END BEFORE STATEMENT;
-
-    AFTER STATEMENT IS
-    BEGIN
-        pr_log_audit(
-            'COUNTRY',
-            v_operation,
-            'ALLOWED',
-            'Operation completed successfully.'
+        RAISE_APPLICATION_ERROR(
+            -20051,
+            'Operation denied: changes are not allowed on weekdays or public holidays.'
         );
-    END AFTER STATEMENT;
+    END IF;
+END;
+/
 
-END trg_country_restriction;
+CREATE OR REPLACE TRIGGER trg_country_after
+AFTER INSERT OR UPDATE OR DELETE ON COUNTRY
+BEGIN
+    IF INSERTING THEN
+        pr_log_audit('COUNTRY','INSERT','ALLOWED','Operation completed successfully.');
+    ELSIF UPDATING THEN
+        pr_log_audit('COUNTRY','UPDATE','ALLOWED','Operation completed successfully.');
+    ELSIF DELETING THEN
+        pr_log_audit('COUNTRY','DELETE','ALLOWED','Operation completed successfully.');
+    END IF;
+END;
 /
