@@ -327,7 +327,320 @@ Additional folders and files will be added as the project progresses.
 
 ---
 
-## 12. References
+---
+
+## 12. Phase IV – Database Implementation and Data Loading
+
+### 12.1 Phase Description
+
+Phase IV focuses on implementing the physical database structure in Oracle Database. It involves creating tables, defining relationships, applying constraints, loading cleaned data, creating indexes and views, and testing database integrity.
+
+### 12.2 Database Implementation
+
+The following activities were completed:
+
+- Created the required database tables using SQL DDL statements.
+- Defined primary keys and foreign key relationships.
+- Applied NOT NULL, UNIQUE and CHECK constraints.
+- Created indexes to improve query performance.
+- Developed views to simplify data retrieval and reporting.
+- Implemented referential integrity rules.
+
+### 12.3 Data Cleaning and Loading
+
+The Hotel Booking Demand dataset was cleaned and prepared before loading into the Oracle database.
+
+- Original dataset records: 119,390.
+- Final cleaned booking records: 87,396.
+- Created staging structures for data preparation.
+- Loaded data into the normalized database tables.
+- Created lookup and reference records for hotels, countries, meals, room types, market segments, distribution channels, agents and companies.
+
+### 12.4 Database Objects
+
+The phase included:
+
+- Database tables and relationships.
+- Primary key and foreign key constraints.
+- CHECK, NOT NULL and UNIQUE constraints.
+- Database indexes.
+- Views, including `VW_BOOKING_DETAILS`.
+- Data validation and integrity queries.
+
+### 12.5 Testing and Validation
+
+Testing was performed to verify:
+
+- Successful insertion and retrieval of records.
+- Rejection of invalid data.
+- Enforcement of database constraints.
+- Referential integrity.
+- Foreign key deletion behaviors, including CASCADE, SET NULL and NO ACTION.
+- Correct operation of database views and indexes.
+
+### 12.6 Phase IV Conclusion
+
+Phase IV successfully implemented the physical database structure and loaded the cleaned dataset. The final BOOKING table contained 87,396 records, and database constraints, indexes and views were created and tested.
+
+---
+
+## 13. Phase V – PL/SQL Programming and Analytics
+
+### 13.1 Phase Description
+
+Phase V focuses on developing PL/SQL program units to automate database operations, enforce business rules and generate useful analytical information.
+
+### 13.2 Stored Procedures
+
+The following procedures were implemented:
+
+| Procedure | Description |
+|---|---|
+| `PR_CANCEL_BOOKING` | Cancels an existing booking. |
+| `PR_UPDATE_BOOKING_ADR` | Updates the Average Daily Rate (ADR) of a booking. |
+| `PR_ADD_SPECIAL_REQUEST` | Adds a special request to a booking. |
+
+### 13.3 Functions
+
+The following functions were developed:
+
+| Function | Description |
+|---|---|
+| `FN_TOTAL_STAY_NIGHTS` | Calculates the total number of stay nights. |
+| `FN_BOOKING_TOTAL_AMOUNT` | Calculates the total booking amount. |
+| `FN_HOTEL_BOOKING_COUNT` | Returns the number of bookings associated with a hotel. |
+| `FN_BOOKING_EXISTS` | Checks whether a booking exists. |
+
+### 13.4 PL/SQL Package
+
+A package named `PKG_BOOKING_MANAGEMENT` was developed to organize related booking management operations.
+
+It includes the procedure:
+
+- `PR_SHOW_HOTEL_BOOKING_SAMPLE` – Displays sample booking information for a selected hotel.
+
+### 13.5 Analytical Queries
+
+Analytical SQL scripts were developed to examine booking information, including:
+
+- ADR ranking.
+- Cumulative booking analysis.
+- Average ADR analysis.
+- Customer type analysis.
+
+### 13.6 Testing and Validation
+
+The following test scripts were created:
+
+1. `01_procedure_tests.sql`
+2. `02_invalid_input_tests.sql`
+3. `03_function_tests.sql`
+4. `04_invalid_function_tests.sql`
+5. `05_package_tests.sql`
+
+Testing covered successful operations, invalid inputs, missing records, calculations and exception handling.
+
+### 13.7 Phase V Conclusion
+
+Phase V successfully implemented and tested PL/SQL procedures, functions, a package and analytical queries. These database program units support automated booking operations, calculations and reporting.
+
+---
+
+## 14. Phase VI – Database Security, Triggers, Auditing and Performance
+
+### 14.1 Phase Description
+
+Phase VI focuses on improving database security, enforcing additional business rules through triggers, maintaining audit records and analyzing SQL performance.
+
+### 14.2 Trigger Implementation
+
+Triggers were implemented to enforce database rules and monitor changes.
+
+The implementation includes:
+
+- Simple database triggers.
+- A compound trigger on the BOOKING table.
+- Holiday and restricted-day validation.
+- Automatic auditing of selected database operations.
+- Protection against unauthorized database modifications.
+
+A total of 19 triggers were enabled.
+
+### 14.3 Holiday Management
+
+A HOLIDAYS table was implemented to store restricted dates.
+
+A PL/SQL function named `FN_IS_RESTRICTED_DAY` was created to check restricted days and support reservation-related business rules.
+
+### 14.4 Database Auditing
+
+An audit logging mechanism was implemented to record database activities.
+
+The audit functionality captures information such as:
+
+- Database user.
+- Table name.
+- Operation performed.
+- Operation result.
+- Additional operation details.
+
+Both permitted and denied operations were considered in the auditing implementation.
+
+### 14.5 Database Security
+
+Security measures included:
+
+- Creating and configuring database privileges.
+- Restricting access to protected tables.
+- Granting limited permissions to the HOTEL_EMPLOYEE user.
+- Protecting sensitive database operations.
+- Implementing SQL injection protection using bind variables.
+
+### 14.6 SQL Injection Protection
+
+A protected PL/SQL procedure was implemented to retrieve booking information safely.
+
+Testing demonstrated that a valid booking identifier could retrieve the expected record, while malicious input was rejected.
+
+### 14.7 Performance Analysis
+
+Oracle SQL Trace and TKPROF were used to analyze database query performance.
+
+The analysis included:
+
+- Individual booking lookup.
+- Hotel booking aggregation.
+- Execution plans.
+- Logical and physical reads.
+- Query execution time.
+
+The results were documented in the Phase VI performance analysis report.
+
+### 14.8 Phase VI Deliverables
+
+The Phase VI folder contains:
+
+- Trigger implementation scripts.
+- Holiday restriction logic.
+- SQL injection protection script.
+- Performance analysis queries.
+- SQL Trace output.
+- Performance analysis documentation.
+- Phase VI report PDF.
+- Screenshots showing implementation and testing evidence.
+
+### 14.9 Phase VI Conclusion
+
+Phase VI successfully strengthened the database through triggers, auditing, security controls and SQL injection protection. SQL Trace and TKPROF were also used to evaluate query performance and document the results.
+
+---
+
+## 15. Phase VII – Innovation, Documentation and Project Presentation
+
+### 15.1 Phase Description
+
+Phase VII focuses on presenting the completed database project, documenting its innovation component, explaining the data pipeline and preparing the final project presentation.
+
+### 15.2 Oracle APEX Installation
+
+Oracle Application Express (APEX) version 26.2.0 was installed in the project Oracle database environment.
+
+Installation was verified successfully, and the APEX schema was confirmed as VALID.
+
+**Environment:**
+
+| Component | Configuration |
+|---|---|
+| Database | Oracle Database 21c XE |
+| PDB | A_29032_ALICE_HOTEL_DB |
+| Database Schema | ALICE_ADMIN |
+| Oracle APEX | Version 26.2.0 |
+
+**Implementation Status:** APEX installation was completed successfully. Oracle REST Data Services (ORDS) configuration and deployment of the browser-based application remain future work.
+
+### 15.3 Proposed Application Features
+
+The planned APEX application is intended to support:
+
+- Customer management.
+- Facility and service management.
+- Reservation management.
+- Availability checking.
+- Payment tracking.
+- Administrative reporting.
+
+The application will use the existing Oracle database and PL/SQL business logic.
+
+### 15.4 Data Pipeline Documentation
+
+The data pipeline document explains the movement of data through the project:
+
+1. Collection of the original Hotel Booking Demand dataset.
+2. Data cleaning and preparation.
+3. Database design and normalization.
+4. Oracle database and PDB configuration.
+5. Creation of database tables and loading of records.
+6. Implementation of PL/SQL procedures, functions and packages.
+7. Application of triggers, security and auditing.
+8. Data analysis and reporting.
+9. Planned integration with Oracle APEX.
+
+### 15.5 Project Presentation
+
+A PowerPoint presentation was prepared to explain the complete project.
+
+It covers:
+
+- Project introduction and problem statement.
+- Proposed solution and objectives.
+- Database design and data preparation.
+- Database implementation.
+- PL/SQL programming.
+- Triggers, security and auditing.
+- Performance analysis.
+- Innovation and Oracle APEX.
+- Project results and future improvements.
+
+### 15.6 Phase VII Deliverables
+
+The Phase VII folder contains:
+
+| File or Folder | Description |
+|---|---|
+| `README.md` | Phase VII overview and implementation status. |
+| `innovation/README.md` | Oracle APEX installation and innovation documentation. |
+| `docs/data_pipeline.md` | Documentation of the project's data pipeline. |
+| `presentation/GroupA_29032_Alice_HotelManagementSystem_presentation.pptx` | Final project presentation. |
+
+### 15.7 Future Improvements
+
+Future development may include:
+
+- Configuring Oracle REST Data Services (ORDS).
+- Developing and deploying the complete Oracle APEX application.
+- Creating interactive dashboards.
+- Adding more facility and service reservation sample records.
+- Expanding administrative reporting and system functionality.
+
+### 15.8 Phase VII Conclusion
+
+Phase VII completed the project documentation, data pipeline explanation and final presentation. Oracle APEX 26.2.0 was installed and verified successfully. ORDS configuration and deployment of the complete browser-based application remain future improvements.
+
+---
+
+## 16. Overall Project Conclusion
+
+The Hotel Management System project demonstrates the development of an Oracle-based database environment through business process modeling, data sourcing, normalization, database configuration, physical database implementation, PL/SQL programming, security, auditing and performance analysis.
+
+The project established an Oracle database environment, loaded and analyzed 87,396 cleaned booking records, implemented database constraints and program units, and introduced security and auditing mechanisms.
+
+The project also explored Oracle APEX as the innovation component, with its installation completed successfully.
+
+Overall, the project demonstrates the application of database development concepts and Oracle PL/SQL techniques to hotel management operations.
+
+---
+
+## 17. References
 
 1. Kaggle. (n.d.). *Hotel Booking Demand Dataset*. [https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)
 
@@ -335,4 +648,6 @@ Additional folders and files will be added as the project progresses.
 
 3. Oracle. (n.d.). *Oracle Hospitality Solutions*. [https://www.oracle.com/hospitality/](https://www.oracle.com/hospitality/)
 
-Additional research papers, reports and technical sources will be added as the project research progresses.
+---
+
+
