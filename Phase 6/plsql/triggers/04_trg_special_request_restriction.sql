@@ -1,4 +1,4 @@
-```sql
+
 -- Project: Hotel Management System
 -- Student: UMUTONI HIGIRO Alice
 -- Student ID: 29032
@@ -49,4 +49,3 @@ COMPOUND TRIGGER
 
 END trg_special_request_restriction;
 /
-```
