@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hotel Management System demo</title>
+<meta name="claude:search" content="A working browser demo of a hotel facility and service reservation system. Staff register customers, check availability of halls and services, create reservations that reject double bookings and restricted holidays, record payments and read reports and an audit log. It looks like an admin console in cobalt and white, similar to an Oracle APEX app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecf8);--mut:light-dark(#5a6275,#9aa3ba);--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#d5dcf0,#26304f);--co:#1240e0;--co2:light-dark(#1240e0,#7b9cff);--ok:light-dark(#0b7a3e,#5fd99a);--bad:light-dark(#c3261b,#ff7b70);--warn:light-dark(#9a5b00,#ffc261)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;color:var(--mut);border-bottom:2px solid var(--line);padding:8px 10px}td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--co);color:#fff}
+.hw{max-width:1240px;margin:auto;padding:18px 20px 0;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,38px)}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+.who{font-size:13px;opacity:.9;text-align:right}
+nav{max-width:1240px;margin:auto;padding:12px 20px 0;display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;color:#fff;opacity:.8;padding:12px 14px;min-height:44px;border-radius:8px 8px 0 0;white-space:nowrap;font-weight:500}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+</style>
+<header>
+ <div class="hw">
+  <div><h1>Hotel Management System</h1><p>Facility &amp; service reservations · PDB A_29032_ALICE_HOTEL_DB · schema ALICE_ADMIN</p></div>
+  <div class="who">Signed in as <b id="who">Reservation officer</b><br><select id="role" aria-label="Role" style="margin-top:4px;background:#fff2;border:1px solid #fff6;border-radius:6px;padding:4px 8px;color:#fff"><option value="officer">Reservation officer</option><option value="cashier">Cashier</option><option value="employee">HOTEL_EMPLOYEE (read-only)</option></select></div>
+ </div>
+ <nav id="nav" role="tablist"></nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:24px 20px 60px}
+section[hidden]{display:none}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.two{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+.panel{background:var(--zone);border-radius:12px;padding:18px}
+.panel h2{font-size:20px;margin-bottom:12px}
+.kpi b{display:block;font:700 34px/1 "Space Grotesk",sans-serif;color:var(--co2)}
+.kpi span{color:var(--mut);font-size:14px}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+input,select.f{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+.btn{background:var(--co);color:#fff;border:0;border-radius:8px;padding:10px 18px;min-height:44px;font-weight:600;margin-top:14px}
+.btn.alt{background:none;color:var(--co2);border:1px solid var(--line)}
+.sm{min-height:36px;padding:6px 10px;font-size:13px;margin:0}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--line)}
+.CONFIRMED,.PAID,.ALLOWED{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.PENDING{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.CANCELLED,.DENIED{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:14px;display:none}
+.msg.ok{display:block;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.msg.err{display:block;background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.items{display:grid;gap:6px}
+.item{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.item input[type=checkbox]{width:20px;height:20px;min-height:0}
+.item input[type=number]{width:70px;min-height:36px;padding:4px 8px}
+.item .n{flex:1;font-size:14px}.item .n small{display:block;color:var(--mut)}
+.cal{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:3px;font-size:13px}
+.cal div{padding:8px 6px;border-radius:6px;background:var(--bg)}
+.cal .h{background:none;color:var(--mut);font-weight:600}
+.cal .busy{background:var(--co);color:#fff}
+.cal .part{background:color-mix(in srgb,var(--co) 35%,var(--bg))}
+.bar{display:grid;grid-template-columns:minmax(0,10em) 1fr auto;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.bar i{display:block;height:14px;background:var(--co2);border-radius:3px}
+code{font-size:13px;background:var(--bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.log{font:13px/1.5 ui-monospace,Menlo,monospace;background:#0a0d18;color:#c8d4ff;border-radius:10px;padding:12px;max-height:240px;overflow:auto;margin:0}
+.log .e{color:#ff8a80}.log .o{color:#7ee2a8}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.toolbar input{max-width:280px}
+</style>
+<main>
+ <p class="note" style="margin:0 0 16px">Demo with sample customers, facilities and prices (RWF). It simulates the PL/SQL business rules from the project in your browser; changes stay in this browser only.</p>
+
+ <section id="dashboard">
+  <div class="grid" id="kpis"></div>
+  <div class="two" style="margin-top:20px">
+   <div class="panel"><h2>Availability on <input type="date" id="calDate" aria-label="Availability date" style="display:inline-block;width:auto;min-height:36px;padding:4px 8px"></h2><div class="cal" id="cal"></div><p class="note">Dark cells are fully booked; tinted cells are partly booked services.</p></div>
+   <div class="panel"><h2>Revenue by facility or service</h2><div id="revBars"></div><h2 style="margin-top:20px">Booking dataset (Phase IV load)</h2><div id="dsBars"></div></div>
+  </div>
+  <div class="panel" style="margin-top:20px"><h2>PL/SQL call log</h2><pre class="log" id="log"></pre></div>
+ </section>
+
+ <section id="reservations" hidden>
+  <div class="two">
+   <form class="panel" id="resForm">
+    <h2>New reservation</h2>
+    <label for="rCust">Customer</label><select class="f" id="rCust"></select>
+    <div class="grid" style="gap:10px">
+     <div><label for="rDate">Date</label><input type="date" id="rDate" required></div>
+     <div><label for="rSlot">Time slot</label><select class="f" id="rSlot"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Full day</option></select></div>
+    </div>
+    <label>Facilities &amp; services</label><div class="items" id="rItems"></div>
+    <p class="note">Estimated cost (<code>FN_RESERVATION_COST</code>): <b id="rCost">0 RWF</b></p>
+    <button class="btn" type="submit">Create reservation</button>
+    <button class="btn alt" type="button" id="chk">Check availability</button>
+    <div class="msg" id="rMsg"></div>
+   </form>
+   <div class="panel">
+    <div class="toolbar"><h2 style="margin:0">Reservations</h2><input id="rSearch" placeholder="Search customer or ID" aria-label="Search reservations"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Customer</th><th>Date · slot</th><th>Items</th><th>Total</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody id="rTable"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="customers" hidden>
+  <div class="two">
+   <form class="panel" id="cForm">
+    <h2>Register customer</h2>
+    <label for="cName">Full name</label><input id="cName" required>
+    <label for="cPhone">Phone</label><input id="cPhone" required placeholder="07xxxxxxxx">
+    <label for="cEmail">Email</label><input id="cEmail" type="email">
+    <label for="cType">Customer type</label><select class="f" id="cType"><option>Individual</option><option>Corporate</option><option>Group</option></select>
+    <button class="btn" type="submit">Register (<code style="background:none;color:#fff">PR_REGISTER_CUSTOMER</code>)</button>
+    <div class="msg" id="cMsg"></div>
+   </form>
+   <div class="panel">
+    <div class="toolbar"><h2 style="margin:0">Customers</h2><input id="cSearch" placeholder="Search name or phone" aria-label="Search customers"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Type</th><th>Bookings</th><th>Owes</th></tr></thead><tbody id="cTable"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="facilities" hidden>
+  <div class="panel"><h2>Facilities and services</h2>
+   <div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Name</th><th>Kind</th><th>Capacity</th><th>Units per slot</th><th>Price</th><th>Booked (upcoming)</th></tr></thead><tbody id="fTable"></tbody></table></div>
+  </div>
+  <div class="panel" style="margin-top:20px"><h2>Restricted days (HOLIDAYS table)</h2><p class="note" style="margin-bottom:10px"><code>FN_IS_RESTRICTED_DAY</code> blocks new reservations on these dates.</p><div id="hList" class="grid" style="gap:8px"></div></div>
+ </section>
+
+ <section id="payments" hidden>
+  <div class="two">
+   <form class="panel" id="pForm">
+    <h2>Record payment</h2>
+    <label for="pRes">Reservation</label><select class="f" id="pRes"></select>
+    <p class="note" id="pBal"></p>
+    <label for="pAmt">Amount (RWF)</label><input id="pAmt" type="number" min="1" step="1" required>
+    <label for="pMethod">Method</label><select class="f" id="pMethod"><option>Mobile money</option><option>Cash</option><option>Card</option><option>Bank transfer</option></select>
+    <button class="btn" type="submit">Record (<code style="background:none;color:#fff">PR_RECORD_PAYMENT</code>)</button>
+    <div class="msg" id="pMsg"></div>
+    <p class="note">A reservation becomes CONFIRMED once 50% is paid and PAID when the balance reaches zero.</p>
+   </form>
+   <div class="panel"><h2>Payments</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Reservation</th><th>Customer</th><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody id="pTable"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="reports" hidden>
+  <div class="grid" id="repKpis"></div>
+  <div class="two" style="margin-top:20px">
+   <div class="panel"><h2>Facility utilization (upcoming slots booked)</h2><div id="utilBars"></div></div>
+   <div class="panel"><h2>Outstanding balances</h2><div class="scroll"><table class="stack"><thead><tr><th>Reservation</th><th>Customer</th><th>Date</th><th>Balance</th></tr></thead><tbody id="owe"></tbody></table></div></div>
+  </div>
+ </section>
+
+ <section id="audit" hidden>
+  <div class="panel"><div class="toolbar"><h2 style="margin:0">Audit log (AUDIT_LOG)</h2><button class="btn alt sm" id="reset">Reset demo data</button></div>
+   <p class="note" style="margin-bottom:10px">Switch the role at the top to HOTEL_EMPLOYEE and try to create something: the trigger denies it and the attempt is logged.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>DB user</th><th>Table</th><th>Operation</th><th>Result</th><th>Details</th></tr></thead><tbody id="aTable"></tbody></table></div>
+  </div>
+ </section>
+</main>
+
+<script>
+{
+const TABS=[['dashboard','Dashboard'],['reservations','Reservations'],['customers','Customers'],['facilities','Facilities & services'],['payments','Payments'],['reports','Reports'],['audit','Audit & security']];
+const SLOTS=['Morning','Afternoon','Evening'];
+const ITEMS=[
+ {id:'F01',name:'Grand Conference Hall',kind:'Facility',cap:300,units:1,price:450000},
+ {id:'F02',name:'Garden Wedding Venue',kind:'Facility',cap:500,units:1,price:900000},
+ {id:'F03',name:'Banquet Hall',kind:'Facility',cap:200,units:1,price:600000},
+ {id:'F04',name:'Executive Boardroom',kind:'Facility',cap:20,units:1,price:120000},
+ {id:'S01',name:'Spa treatment room',kind:'Service',cap:2,units:3,price:45000},
+ {id:'S02',name:'Restaurant table (8 seats)',kind:'Service',cap:8,units:6,price:30000},
+ {id:'S03',name:'Catering package (per 50 guests)',kind:'Service',cap:50,units:4,price:250000}];
+const HOL=[['01-01',"New Year's Day"],['02-01','National Heroes Day'],['04-07','Genocide against the Tutsi Memorial Day'],['05-01','Labour Day'],['07-01','Independence Day'],['07-04','Liberation Day'],['08-15','Assumption Day'],['12-25','Christmas Day'],['12-26','Boxing Day']];
+const fmt=n=>Math.round(n).toLocaleString('en-US')+' RWF';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const today=ymd(new Date());
+const $=id=>document.getElementById(id);
+
+function seed(){
+ const C=[['Aline Mukamana','0788123456','Individual'],['Kigali Tech Summit Ltd','0722456789','Corporate'],['Jean Bosco Habimana','0733987654','Individual'],['Umuhoza Family','0789111222','Group'],['Inkingi Bank PLC','0788555000','Corporate'],['Grace Uwase','0791234567','Individual']].map((c,i)=>({id:1001+i,name:c[0],phone:c[1],email:'',type:c[2]}));
+ const R=[
+  {id:5001,cust:1002,date:addDays(3),slot:'Full day',items:[['F01',1],['S03',3]],status:'CONFIRMED'},
+  {id:5002,cust:1004,date:addDays(9),slot:'Afternoon',items:[['F02',1],['S03',4]],status:'PENDING'},
+  {id:5003,cust:1001,date:addDays(1),slot:'Morning',items:[['S01',2]],status:'PAID'},
+  {id:5004,cust:1005,date:addDays(3),slot:'Morning',items:[['F04',1]],status:'PAID'},
+  {id:5005,cust:1003,date:addDays(1),slot:'Evening',items:[['S02',1]],status:'PENDING'},
+  {id:5006,cust:1006,date:addDays(5),slot:'Evening',items:[['F03',1],['S02',2]],status:'CANCELLED'}];
+ const P=[{id:9001,res:5001,amt:1000000,method:'Bank transfer',date:addDays(-2)},{id:9002,res:5003,amt:90000,method:'Mobile money',date:addDays(-1)},{id:9003,res:5004,amt:120000,method:'Card',date:today},{id:9004,res:5002,amt:200000,method:'Mobile money',date:today}];
+ return {C,R,P,A:[],L:[],seq:{c:1007,r:5007,p:9005}};
+}
+let db;
+try{db=JSON.parse(localStorage.getItem('hms-demo-v1'))}catch(e){}
+if(!db||!db.C)db=seed();
+const save=()=>{try{localStorage.setItem('hms-demo-v1',JSON.stringify(db))}catch(e){}};
+const role=()=>$('role').value;
+const ROLEUSER={officer:'ALICE_ADMIN',cashier:'ALICE_ADMIN',employee:'HOTEL_EMPLOYEE'};
+function now(){const d=new Date();return d.toTimeString().slice(0,8)}
+function log(t,cls){db.L.unshift({t:now()+'  '+t,c:cls||''});db.L=db.L.slice(0,60)}
+function audit(table,op,result,det){db.A.unshift({t:ymd(new Date())+' '+now(),u:ROLEUSER[role()],table,op,result,det});db.A=db.A.slice(0,200)}
+const item=id=>ITEMS.find(i=>i.id===id);
+const cust=id=>db.C.find(c=>c.id===id);
+const slotsOf=s=>s==='Full day'?SLOTS:[s];
+const cost=r=>r.items.reduce((s,[id,q])=>s+item(id).price*q*(r.slot==='Full day'?2:1),0);
+const paid=r=>db.P.filter(p=>p.res===r.id).reduce((s,p)=>s+p.amt,0);
+const balance=r=>r.status==='CANCELLED'?0:Math.max(0,cost(r)-paid(r));
+const active=()=>db.R.filter(r=>r.status!=='CANCELLED');
+function used(id,date,slot,skip){return active().filter(r=>r.date===date&&r.id!==skip&&slotsOf(r.slot).includes(slot)).reduce((s,r)=>s+(r.items.find(x=>x[0]===id)?.[1]||0),0)}
+function isRestricted(date){const h=HOL.find(h=>date.slice(5)===h[0]);return h?h[1]:null}
+function guard(table,op){if(role()==='employee'){audit(table,op,'DENIED','ORA-20010: HOTEL_EMPLOYEE has read-only access');log(`TRG_${table}_SECURITY → ORA-20010: insufficient privileges`,'e');throw new Error('ORA-20010: HOTEL_EMPLOYEE has read-only access to '+table+'.')}}
+function show(el,ok,t){el.className='msg '+(ok?'ok':'err');el.textContent=t}
+
+/* nav */
+$('nav').innerHTML=TABS.map(([k,v])=>`<button role="tab" id="t-${k}" data-k="${k}">${v}</button>`).join('');
+function route(){const k=(location.hash.slice(1)||'dashboard');const ok=TABS.some(t=>t[0]===k)?k:'dashboard';TABS.forEach(([t])=>{$(t).hidden=t!==ok;$('t-'+t).setAttribute('aria-selected',t===ok)});render()}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.k});
+addEventListener('hashchange',route);
+$('role').addEventListener('change',()=>{$('who').textContent=$('role').selectedOptions[0].text;log('CONNECT '+ROLEUSER[role()]+' as '+$('role').selectedOptions[0].text);save();render()});
+
+/* reservation form */
+$('rDate').min=today;$('rDate').value=addDays(2);$('calDate').value=today;
+$('rItems').innerHTML=ITEMS.map(i=>`<label class="item" style="margin:0"><input type="checkbox" data-id="${i.id}"><span class="n">${esc(i.name)}<small>${fmt(i.price)} per ${i.kind==='Facility'?'slot':'unit/slot'} · ${i.kind==='Facility'?'cap. '+i.cap:i.units+' available per slot'}</small></span>${i.kind==='Service'?`<input type="number" min="1" max="${i.units}" value="1" data-q="${i.id}" aria-label="Quantity of ${esc(i.name)}">`:''}</label>`).join('');
+function formRes(){const items=[...document.querySelectorAll('#rItems input[type=checkbox]:checked')].map(c=>{const q=document.querySelector(`[data-q="${c.dataset.id}"]`);return [c.dataset.id,q?Math.max(1,+q.value||1):1]});return {cust:+$('rCust').value,date:$('rDate').value,slot:$('rSlot').value,items}}
+function updCost(){$('rCost').textContent=fmt(cost(formRes()))}
+$('resForm').addEventListener('input',updCost);
+function checkAvail(r){
+ if(!r.date)throw new Error('ORA-20001: Reservation date is required.');
+ if(r.date<today)throw new Error('ORA-20002: Reservation date cannot be in the past.');
+ const h=isRestricted(r.date);if(h){log(`FN_IS_RESTRICTED_DAY(${r.date}) → TRUE (${h})`,'e');throw new Error(`ORA-20005: ${r.date} is a restricted day (${h}). Choose another date.`)}
+ if(!r.items.length)throw new Error('ORA-20003: Select at least one facility or service.');
+ for(const [id,q] of r.items){const it=item(id);for(const s of slotsOf(r.slot)){const u=used(id,r.date,s);if(u+q>it.units){log(`TRG_PREVENT_DOUBLE_BOOKING → ${id} on ${r.date} ${s}: ${u}/${it.units} in use`,'e');throw new Error(`ORA-20004: Double booking — ${it.name} is not available on ${r.date} (${s}). ${it.units-u} of ${it.units} left.`)}}}
+ log(`FN_CHECK_AVAILABILITY(${r.date}, ${r.slot}) → AVAILABLE`,'o');
+}
+$('chk').addEventListener('click',()=>{try{checkAvail(formRes());show($('rMsg'),true,'Available: every selected item is free for that date and slot.')}catch(e){show($('rMsg'),false,e.message)}save();renderLog()});
+$('resForm').addEventListener('submit',e=>{e.preventDefault();const r=formRes();
+ try{guard('RESERVATION','INSERT');checkAvail(r);r.id=db.seq.r++;r.status='PENDING';db.R.push(r);
+  log(`PKG_RESERVATION.PR_CREATE_RESERVATION(cust=>${r.cust}) → RES ${r.id}, ${r.items.length} RESERVATION_DETAIL row(s)`,'o');
+  audit('RESERVATION','INSERT','ALLOWED',`RES ${r.id} for ${cust(r.cust).name}, ${fmt(cost(r))}`);
+  show($('rMsg'),true,`Reservation ${r.id} created for ${cust(r.cust).name} — ${fmt(cost(r))}. Status PENDING until 50% is paid.`);
+  document.querySelectorAll('#rItems input[type=checkbox]').forEach(c=>c.checked=false);updCost();
+ }catch(err){show($('rMsg'),false,err.message);if(!err.message.includes('20010'))audit('RESERVATION','INSERT','DENIED',err.message)}
+ save();render()});
+$('rTable').addEventListener('click',e=>{const b=e.target.closest('[data-cancel]');if(!b)return;const r=db.R.find(x=>x.id===+b.dataset.cancel);
+ try{guard('RESERVATION','UPDATE');r.status='CANCELLED';log(`PR_CANCEL_RESERVATION(${r.id}) → CANCELLED`,'o');audit('RESERVATION','UPDATE','ALLOWED',`RES ${r.id} cancelled`)}catch(err){alertMsg(err.message)}save();render()});
+$('rTable').addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;location.hash='payments';setTimeout(()=>{$('pRes').value=b.dataset.pay;updBal()},0)});
+function alertMsg(t){const m=$('rMsg');show(m,false,t)}
+$('rSearch').addEventListener('input',renderRes);
+
+/* customers */
+$('cForm').addEventListener('submit',e=>{e.preventDefault();
+ try{guard('CUSTOMER','INSERT');const name=$('cName').value.trim(),phone=$('cPhone').value.trim();
+  if(!/^07\d{8}$/.test(phone))throw new Error('ORA-20011: Phone must be 10 digits starting with 07.');
+  if(db.C.some(c=>c.phone===phone))throw new Error('ORA-00001: unique constraint (UQ_CUSTOMER_PHONE) violated.');
+  const c={id:db.seq.c++,name,phone,email:$('cEmail').value.trim(),type:$('cType').value};db.C.push(c);
+  log(`PKG_CUSTOMER.PR_REGISTER_CUSTOMER('${name}') → CUSTOMER_ID ${c.id}`,'o');audit('CUSTOMER','INSERT','ALLOWED','CUSTOMER '+c.id);
+  show($('cMsg'),true,`Customer ${c.id} registered.`);e.target.reset();
+ }catch(err){show($('cMsg'),false,err.message);if(!err.message.includes('20010'))audit('CUSTOMER','INSERT','DENIED',err.message)}save();render()});
+$('cSearch').addEventListener('input',renderCust);
+
+/* payments */
+function updBal(){const r=db.R.find(x=>x.id===+$('pRes').value);$('pBal').textContent=r?`FN_OUTSTANDING_BALANCE(${r.id}) = ${fmt(balance(r))} of ${fmt(cost(r))}`:'No reservations with a balance.';if(r)$('pAmt').max=balance(r)}
+$('pRes').addEventListener('change',updBal);
+$('pForm').addEventListener('submit',e=>{e.preventDefault();const r=db.R.find(x=>x.id===+$('pRes').value);const amt=Math.round(+$('pAmt').value);
+ try{guard('PAYMENT','INSERT');if(!r)throw new Error('ORA-20020: Reservation not found.');if(!(amt>0))throw new Error('ORA-20021: Payment amount must be greater than zero.');
+  const bal=balance(r);if(amt>bal)throw new Error(`ORA-20022: Payment of ${fmt(amt)} exceeds the outstanding balance of ${fmt(bal)}.`);
+  const p={id:db.seq.p++,res:r.id,amt,method:$('pMethod').value,date:today};db.P.push(p);
+  const nb=balance(r);const old=r.status;r.status=nb===0?'PAID':paid(r)>=cost(r)/2?'CONFIRMED':'PENDING';
+  log(`PKG_PAYMENT.PR_RECORD_PAYMENT(${r.id}, ${amt}) → PAYMENT ${p.id}; balance ${fmt(nb)}`,'o');if(old!==r.status)log(`TRG_UPDATE_RES_STATUS → RES ${r.id}: ${old} → ${r.status}`,'o');
+  audit('PAYMENT','INSERT','ALLOWED',`PAYMENT ${p.id}: ${fmt(amt)} on RES ${r.id}`);
+  show($('pMsg'),true,`Payment ${p.id} recorded. Remaining balance ${fmt(nb)}; reservation is ${r.status}.`);$('pAmt').value='';
+ }catch(err){show($('pMsg'),false,err.message);if(!err.message.includes('20010'))audit('PAYMENT','INSERT','DENIED',err.message)}save();render();if(r&&balance(r)>0)$('pRes').value=r.id;updBal()});
+
+$('reset').addEventListener('click',()=>{db=seed();log('Demo data reset');save();render()});
+$('calDate').addEventListener('input',renderCal);
+
+/* render */
+const bars=(rows,max)=>rows.map(([l,v,t])=>`<div class="bar"><span>${esc(l)}</span><span><i style="width:${max?Math.max(1,v/max*100):0}%"></i></span><b>${esc(t)}</b></div>`).join('');
+function kpi(v,l){return `<div class="panel kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`}
+function renderCal(){const d=$('calDate').value||today;const h=isRestricted(d);
+ $('cal').innerHTML=`<div class="h">${h?'Restricted: '+esc(h):'Item'}</div>`+SLOTS.map(s=>`<div class="h">${s}</div>`).join('')+ITEMS.map(i=>`<div>${esc(i.name)}</div>`+SLOTS.map(s=>{const u=used(i.id,d,s);return `<div class="${u>=i.units?'busy':u?'part':''}">${u>=i.units?'Booked':u?u+'/'+i.units:'Free'}</div>`}).join('')).join('')}
+function renderLog(){$('log').innerHTML=db.L.map(l=>`<span class="${l.c}">${esc(l.t)}</span>`).join('\n')||'No calls yet. Create a reservation to see procedures, functions and triggers fire.'}
+function renderRes(){const q=$('rSearch').value.toLowerCase();
+ $('rTable').innerHTML=[...db.R].reverse().filter(r=>!q||String(r.id).includes(q)||cust(r.cust).name.toLowerCase().includes(q)).map(r=>`<tr><td>${r.id}</td><td>${esc(cust(r.cust).name)}</td><td>${r.date} · ${r.slot}</td><td>${r.items.map(([id,n])=>esc(item(id).name)+(n>1?' ×'+n:'')).join('<br>')}</td><td>${fmt(cost(r))}</td><td>${fmt(balance(r))}</td><td><span class="tag ${r.status}">${r.status}</span></td><td>${r.status==='CANCELLED'?'':`<div style="display:flex;gap:6px;flex-wrap:wrap">${balance(r)?`<button class="btn sm" data-pay="${r.id}">Pay</button>`:''}${r.status!=='PAID'?`<button class="btn alt sm" data-cancel="${r.id}">Cancel</button>`:''}</div>`}</td></tr>`).join('')}
+function renderCust(){const q=$('cSearch').value.toLowerCase();
+ $('cTable').innerHTML=db.C.filter(c=>!q||c.name.toLowerCase().includes(q)||c.phone.includes(q)).map(c=>{const rs=db.R.filter(r=>r.cust===c.id);return `<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.type)}</td><td>${rs.length}</td><td>${fmt(rs.reduce((s,r)=>s+balance(r),0))}</td></tr>`}).join('')}
+function render(){
+ const act=active(),rev=db.P.reduce((s,p)=>s+p.amt,0),out=act.reduce((s,r)=>s+balance(r),0);
+ $('kpis').innerHTML=kpi(act.filter(r=>r.date>=today).length,'Upcoming active reservations')+kpi(fmt(rev),'Payments received')+kpi(fmt(out),'Outstanding balances')+kpi(db.C.length,'Registered customers');
+ const byItem=ITEMS.map(i=>{const v=db.P.reduce((s,p)=>{const r=db.R.find(x=>x.id===p.res);const t=cost(r);const part=r.items.filter(x=>x[0]===i.id).reduce((a,[id,q])=>a+item(id).price*q*(r.slot==='Full day'?2:1),0);return s+(t?p.amt*part/t:0)},0);return [i.name,v,fmt(v)]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ $('revBars').innerHTML=byItem.length?bars(byItem,byItem[0][1]):'<p class="note">No payments yet.</p>';
+ $('dsBars').innerHTML=bars([['Original records',119390,'119,390'],['Cleaned & loaded',87396,'87,396']],119390)+'<p class="note">Kaggle Hotel Booking Demand dataset, loaded into BOOKING in Phase IV.</p>';
+ renderCal();renderLog();
+ $('rCust').innerHTML=db.C.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.name)}</option>`).join('');updCost();
+ renderRes();renderCust();
+ $('fTable').innerHTML=ITEMS.map(i=>`<tr><td>${i.id}</td><td>${esc(i.name)}</td><td>${i.kind}</td><td>${i.cap}</td><td>${i.units}</td><td>${fmt(i.price)}</td><td>${act.filter(r=>r.date>=today&&r.items.some(x=>x[0]===i.id)).length}</td></tr>`).join('');
+ const y=new Date().getFullYear();$('hList').innerHTML=HOL.map(([d,n])=>`<div class="item"><span class="n"><b>${esc(n)}</b><small>${d.split('-').reverse().join('/')} every year</small></span></div>`).join('');
+ const open=db.R.filter(r=>balance(r)>0);const cur=$('pRes').value;
+ $('pRes').innerHTML=open.map(r=>`<option value="${r.id}">${r.id} · ${esc(cust(r.cust).name)} · ${fmt(balance(r))} due</option>`).join('');if(open.some(r=>r.id==cur))$('pRes').value=cur;updBal();
+ $('pTable').innerHTML=[...db.P].reverse().map(p=>{const r=db.R.find(x=>x.id===p.res);return `<tr><td>${p.id}</td><td>${p.res}</td><td>${esc(cust(r.cust).name)}</td><td>${p.date}</td><td>${esc(p.method)}</td><td>${fmt(p.amt)}</td></tr>`}).join('');
+ const total=act.reduce((s,r)=>s+cost(r),0);
+ $('repKpis').innerHTML=kpi(db.R.length,'Reservations, all statuses')+kpi(db.R.filter(r=>r.status==='CANCELLED').length,'Cancelled')+kpi(total?Math.round(rev/total*100)+'%':'0%','Collection rate on active bookings')+kpi(fmt(act.length?total/act.length:0),'Average reservation value');
+ const up=act.filter(r=>r.date>=today);const util=ITEMS.map(i=>{const n=up.reduce((s,r)=>s+(r.items.some(x=>x[0]===i.id)?slotsOf(r.slot).length:0),0);return [i.name,n,n+' slot'+(n===1?'':'s')]});
+ $('utilBars').innerHTML=bars(util,Math.max(1,...util.map(u=>u[1])));
+ $('owe').innerHTML=db.R.filter(r=>balance(r)>0).sort((a,b)=>balance(b)-balance(a)).map(r=>`<tr><td>${r.id}</td><td>${esc(cust(r.cust).name)}</td><td>${r.date}</td><td>${fmt(balance(r))}</td></tr>`).join('')||'<tr><td colspan="4">Nothing outstanding.</td></tr>';
+ $('aTable').innerHTML=db.A.map(a=>`<tr><td>${a.t}</td><td>${a.u}</td><td>${a.table}</td><td>${a.op}</td><td><span class="tag ${a.result}">${a.result}</span></td><td>${esc(a.det)}</td></tr>`).join('')||'<tr><td colspan="6">No audited operations yet.</td></tr>';
+}
+if(!db.L.length)log('CONNECT ALICE_ADMIN@A_29032_ALICE_HOTEL_DB');
+route();
+}
+</script>
+</body>
+</html>
